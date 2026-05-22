@@ -1,8 +1,22 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import healthRouter from "./health";
+import authRouter from "./auth";
+import examsRouter from "./exams";
+import questionsRouter from "./questions";
+import attemptsRouter from "./attempts";
+import studentsRouter from "./students";
+import adminRouter from "./admin";
+import resultsRouter from "./results";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.use(healthRouter);
+router.use("/auth", authRouter);
+router.use("/exams", examsRouter);
+router.use("/questions", questionsRouter);
+router.use("/attempts", attemptsRouter);
+router.use("/students", studentsRouter);
+router.use("/admin", adminRouter);
+router.use("/results", resultsRouter);
 
 export default router;
