@@ -24,6 +24,7 @@ export function StudentLayout({ children }: StudentLayoutProps) {
     { name: "Attempts", href: "/attempts", icon: History },
     { name: "Analytics", href: "/analytics", icon: BarChart2 },
     { name: "Bookmarks", href: "/bookmarks", icon: Bookmark },
+    { name: "Topic Mock Tests", href: "/topic-mocks", icon: BookOpen },
   ];
 
   return (

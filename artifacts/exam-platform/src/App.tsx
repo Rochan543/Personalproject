@@ -18,6 +18,7 @@ import { Results } from "@/pages/student/Results";
 import { Analytics } from "@/pages/student/Analytics";
 import { Attempts } from "@/pages/student/Attempts";
 import { Bookmarks } from "@/pages/student/Bookmarks";
+import TopicMocks from "./pages/student/TopicMocks";
 
 // Admin Pages
 import { AdminDashboard } from "@/pages/admin/Dashboard";
@@ -26,6 +27,7 @@ import { AdminExamQuestions } from "@/pages/admin/ExamQuestions";
 import { AdminUploadPdf } from "@/pages/admin/UploadPdf";
 import { AdminUsers } from "@/pages/admin/Users";
 import { AdminAnalytics } from "@/pages/admin/Analytics";
+import AdminTopicMocksPage from "@/pages/admin/topic-mocks";
 
 // Route Guards
 const ProtectedRoute = ({ component: Component, allowedRoles }: { component: any, allowedRoles?: string[] }) => {
@@ -76,6 +78,9 @@ function Router() {
       <Route path="/analytics" component={() => <ProtectedRoute component={Analytics} allowedRoles={["STUDENT"]} />} />
       <Route path="/attempts" component={() => <ProtectedRoute component={Attempts} allowedRoles={["STUDENT"]} />} />
       <Route path="/bookmarks" component={() => <ProtectedRoute component={Bookmarks} allowedRoles={["STUDENT"]} />} />
+      <Route path="/topic-mocks" component={() => ( <ProtectedRoute component={TopicMocks} allowedRoles={["STUDENT"]}/>
+  )}
+/>
 
       {/* Admin Routes */}
       <Route path="/admin" component={() => <ProtectedRoute component={AdminDashboard} allowedRoles={["ADMIN"]} />} />
@@ -84,6 +89,15 @@ function Router() {
       <Route path="/admin/upload" component={() => <ProtectedRoute component={AdminUploadPdf} allowedRoles={["ADMIN"]} />} />
       <Route path="/admin/users" component={() => <ProtectedRoute component={AdminUsers} allowedRoles={["ADMIN"]} />} />
       <Route path="/admin/analytics" component={() => <ProtectedRoute component={AdminAnalytics} allowedRoles={["ADMIN"]} />} />
+      <Route
+  path="/admin/topic-mocks"
+  component={() => (
+    <ProtectedRoute
+      component={AdminTopicMocksPage}
+      allowedRoles={["ADMIN"]}
+    />
+  )}
+/>
 
       <Route component={NotFound} />
     </Switch>

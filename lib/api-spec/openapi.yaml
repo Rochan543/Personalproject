@@ -927,6 +927,20 @@ components:
     CreateQuestionRequest:
       type: object
       properties:
+      subjectId:
+        type: integer
+        nullable: true
+
+      topicId:
+        type: integer
+        nullable: true
+
+      difficulty:
+        type: string
+        example: EASY
+
+      year:
+        type: integer
         examId:
           type: integer
         sectionId:

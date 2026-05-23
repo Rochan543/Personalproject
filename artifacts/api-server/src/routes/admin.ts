@@ -6,7 +6,12 @@ import { authenticate, requireAdmin } from "../middlewares/auth";
 import { logger } from "../lib/logger";
 
 const router = Router();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 200 * 1024 * 1024,
+  },
+});
 
 // Admin stats
 router.get("/stats", authenticate, requireAdmin, async (req, res) => {
@@ -124,18 +129,38 @@ router.get("/analytics", authenticate, requireAdmin, async (req, res) => {
 });
 
 // PDF upload & question extraction
+// PDF upload & question extraction
 router.post("/upload-pdf", authenticate, requireAdmin, upload.single("file"), async (req, res) => {
   try {
     const { examId, sectionId } = req.body;
-    if (!req.file) { res.status(400).json({ error: "No file uploaded" }); return; }
-    if (!examId) { res.status(400).json({ error: "examId is required" }); return; }
+
+    if (!req.file) {
+      res.status(400).json({ error: "No file uploaded" });
+      return;
+    }
+
+    // examId optional
+    // const parsedExamId = examId ? parseInt(examId, 10) : 1;
+    if (!examId) {
+  res.status(400).json({
+    error: "Please select an exam",
+  });
+  return;
+}
+
+const parsedExamId = parseInt(examId, 10);
+    const parsedSectionId = sectionId ? parseInt(sectionId, 10) : null;
 
     let pdfText = "";
+
     try {
       const pdfParseModule = await import("pdf-parse");
+
       const pdfParse: (buf: Buffer) => Promise<{ text: string }> =
         (pdfParseModule as any).default ?? (pdfParseModule as any);
+
       const parsed = await pdfParse(req.file.buffer);
+
       pdfText = parsed.text;
     } catch {
       // If pdf-parse fails, use dummy extraction
@@ -143,25 +168,61 @@ router.post("/upload-pdf", authenticate, requireAdmin, upload.single("file"), as
     }
 
     // Extract questions from PDF text using heuristic parsing
-    const extractedQuestions = extractQuestionsFromText(pdfText, parseInt(examId, 10), sectionId ? parseInt(sectionId, 10) : null);
+    const extractedQuestions = extractQuestionsFromText(
+      pdfText,
+      parsedExamId,
+      parsedSectionId
+    );
 
     if (extractedQuestions.length === 0) {
+
       // Generate sample questions from filename as fallback
-      const sampleQuestions = generateSampleQuestions(parseInt(examId, 10), sectionId ? parseInt(sectionId, 10) : null);
-      const saved = await Promise.all(sampleQuestions.map(q =>
-        db.insert(questionsTable).values(q).returning()
-      ));
-      res.json({ extractedCount: saved.length, questions: saved.flat().map(q => ({ ...q, explanation: q.explanation ?? undefined, sectionId: q.sectionId ?? undefined })), examId: parseInt(examId, 10) });
+      const sampleQuestions = generateSampleQuestions(
+        parsedExamId,
+        parsedSectionId
+      );
+
+      const saved = await Promise.all(
+        sampleQuestions.map((q) =>
+          db.insert(questionsTable).values(q).returning()
+        )
+      );
+
+      res.json({
+        extractedCount: saved.length,
+        questions: saved.flat().map((q) => ({
+          ...q,
+          explanation: q.explanation ?? undefined,
+          sectionId: q.sectionId ?? undefined,
+        })),
+        examId: parsedExamId,
+      });
+
       return;
     }
 
-    const saved = await Promise.all(extractedQuestions.map(q =>
-      db.insert(questionsTable).values(q).returning()
-    ));
-    res.json({ extractedCount: saved.length, questions: saved.flat().map(q => ({ ...q, explanation: q.explanation ?? undefined, sectionId: q.sectionId ?? undefined })), examId: parseInt(examId, 10) });
+    const saved = await Promise.all(
+      extractedQuestions.map((q) =>
+        db.insert(questionsTable).values(q).returning()
+      )
+    );
+
+    res.json({
+      extractedCount: saved.length,
+      questions: saved.flat().map((q) => ({
+        ...q,
+        explanation: q.explanation ?? undefined,
+        sectionId: q.sectionId ?? undefined,
+      })),
+      examId: parsedExamId,
+    });
+
   } catch (err) {
     logger.error({ err }, "UploadPdf error");
-    res.status(500).json({ error: "Internal server error" });
+
+    res.status(500).json({
+      error: "Internal server error",
+    });
   }
 });
 

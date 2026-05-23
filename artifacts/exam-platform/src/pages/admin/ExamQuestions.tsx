@@ -44,13 +44,32 @@ export function AdminExamQuestions() {
     explanation: "",
     marks: 1,
     negativeMarks: 0.25,
+    subjectId: "",
+    topicId: "",
+    difficulty: "EASY",
+    year: new Date().getFullYear(),
     questionType: "MCQ" as CreateQuestionRequestQuestionType
   });
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     createMutation.mutate(
-      { data: { ...newQ, examId: id } },
+      // { data: { ...newQ, examId: id } },
+{
+  data: {
+    ...(newQ as any),
+
+    examId: id,
+
+    subjectId: newQ.subjectId
+      ? parseInt(newQ.subjectId)
+      : undefined,
+
+    topicId: newQ.topicId
+      ? parseInt(newQ.topicId)
+      : undefined,
+  } as any,
+},
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetQuestionsQueryKey({ examId: id, limit: 100 }) });
@@ -161,6 +180,119 @@ export function AdminExamQuestions() {
                         </Select>
                       </div>
                     </div>
+
+                    <div className="grid grid-cols-3 gap-4">
+
+  {/* Subject */}
+  <div className="space-y-2">
+    <Label>Subject</Label>
+
+    <Select
+      value={newQ.subjectId}
+      onValueChange={(v) =>
+        setNewQ({
+          ...newQ,
+          subjectId: v,
+        })
+      }
+    >
+      <SelectTrigger>
+        <SelectValue placeholder="Select Subject" />
+      </SelectTrigger>
+
+      <SelectContent>
+        <SelectItem value="1">
+          Quantitative Aptitude
+        </SelectItem>
+
+        <SelectItem value="2">
+          Reasoning
+        </SelectItem>
+
+        <SelectItem value="3">
+          English
+        </SelectItem>
+
+        <SelectItem value="4">
+          General Awareness
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </div>
+
+  {/* Topic */}
+  <div className="space-y-2">
+    <Label>Topic</Label>
+
+    <Select
+      value={newQ.topicId}
+      onValueChange={(v) =>
+        setNewQ({
+          ...newQ,
+          topicId: v,
+        })
+      }
+    >
+      <SelectTrigger>
+        <SelectValue placeholder="Select Topic" />
+      </SelectTrigger>
+
+      <SelectContent>
+
+        <SelectItem value="1">
+          Percentage
+        </SelectItem>
+
+        <SelectItem value="2">
+          Profit & Loss
+        </SelectItem>
+
+        <SelectItem value="3">
+          Coding Decoding
+        </SelectItem>
+
+        <SelectItem value="4">
+          Blood Relations
+        </SelectItem>
+
+      </SelectContent>
+    </Select>
+  </div>
+
+  {/* Difficulty */}
+  <div className="space-y-2">
+    <Label>Difficulty</Label>
+
+    <Select
+      value={newQ.difficulty}
+      onValueChange={(v) =>
+        setNewQ({
+          ...newQ,
+          difficulty: v,
+        })
+      }
+    >
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+
+      <SelectContent>
+        <SelectItem value="EASY">
+          Easy
+        </SelectItem>
+
+        <SelectItem value="MEDIUM">
+          Medium
+        </SelectItem>
+
+        <SelectItem value="HARD">
+          Hard
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </div>
+
+</div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">

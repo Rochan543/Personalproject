@@ -13,7 +13,8 @@ router.get("/", async (req, res) => {
     const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
     const offset = (pageNum - 1) * limitNum;
 
-    const conditions = [eq(examsTable.isPublished, true)];
+    // const conditions = [eq(examsTable.isPublished, true)];
+    const conditions = [];
     if (examType) conditions.push(eq(examsTable.examType, examType));
     if (search) conditions.push(ilike(examsTable.title, `%${search}%`));
 
@@ -34,11 +35,50 @@ router.get("/", async (req, res) => {
 
 router.post("/", authenticate, requireAdmin, async (req, res) => {
   try {
-    const { title, description, examType, duration, totalMarks, negativeMarks } = req.body;
-    const [exam] = await db.insert(examsTable).values({
-      title, description, examType, duration, totalMarks, negativeMarks: negativeMarks ?? 0,
-      createdBy: req.user!.id,
-    }).returning();
+    const {
+  title,
+  description,
+  examType,
+  duration,
+  totalMarks,
+  negativeMarks,
+
+  isTopicMock,
+  subjectName,
+  topicName,
+
+} = req.body;
+const [exam] = await db
+  .insert(examsTable)
+  .values({
+
+    title,
+
+    description,
+
+    examType,
+
+    duration,
+
+    totalMarks,
+
+    negativeMarks:
+      negativeMarks ?? 0,
+
+    createdBy:
+      req.user!.id,
+
+    isTopicMock:
+      isTopicMock ?? false,
+
+    subjectName:
+      subjectName ?? null,
+
+    topicName:
+      topicName ?? null,
+
+  })
+  .returning();
     res.status(201).json({ ...exam, questionCount: 0, attemptCount: 0, description: exam.description ?? undefined });
   } catch (err) {
     logger.error({ err }, "CreateExam error");

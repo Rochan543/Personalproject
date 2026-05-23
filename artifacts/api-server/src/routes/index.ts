@@ -7,6 +7,8 @@ import attemptsRouter from "./attempts";
 import studentsRouter from "./students";
 import adminRouter from "./admin";
 import resultsRouter from "./results";
+import topicsRouter from "./topics";
+import subjectsRouter from "./subjects";
 
 const router = Router();
 
@@ -18,5 +20,7 @@ router.use("/attempts", attemptsRouter);
 router.use("/students", studentsRouter);
 router.use("/admin", adminRouter);
 router.use("/results", resultsRouter);
+router.use("/topics", topicsRouter);
+router.use("/subjects", subjectsRouter);
 
 export default router;

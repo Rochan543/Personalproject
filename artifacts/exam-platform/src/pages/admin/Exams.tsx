@@ -40,13 +40,17 @@ export function AdminExams() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newExam, setNewExam] = useState({
-    title: "",
-    description: "",
-    examType: "SSC",
-    duration: 60,
-    totalMarks: 100,
-    negativeMarks: 0.25,
-  });
+  title: "",
+  description: "",
+  examType: "SSC",
+  duration: 60,
+  totalMarks: 100,
+  negativeMarks: 0.25,
+
+  isTopicMock: false,
+  subjectName: "",
+  topicName: "",
+});
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,6 +158,84 @@ export function AdminExams() {
                       <Label htmlFor="negative">Negative Marking</Label>
                       <Input id="negative" type="number" step="0.01" min={0} value={newExam.negativeMarks} onChange={e => setNewExam({...newExam, negativeMarks: Number(e.target.value)})} />
                     </div>
+                        <div className="space-y-2">
+
+                                    <Label>
+                                      Exam Category
+                                    </Label>
+
+                                    <Select
+                                      value={String(newExam.isTopicMock)}
+                                      onValueChange={(value) =>
+                                        setNewExam({
+                                          ...newExam,
+                                          isTopicMock:
+                                            value === "true",
+                                        })
+                                      }
+                                    >
+
+                                      <SelectTrigger>
+                                        <SelectValue />
+                                      </SelectTrigger>
+
+                                      <SelectContent>
+                                        <SelectItem value="false">
+                                          Normal Exam
+                                        </SelectItem>
+
+                                        <SelectItem value="true">
+                                          Topic Mock Test
+                                        </SelectItem>
+                                      </SelectContent>
+
+                                    </Select>
+
+                                  </div>
+
+                              {newExam.isTopicMock && (
+                                <>
+
+                                  <div className="space-y-2">
+
+                                    <Label>
+                                      Subject Name
+                                    </Label>
+
+                                    <Input
+                                      value={newExam.subjectName}
+                                      onChange={(e) =>
+                                        setNewExam({
+                                          ...newExam,
+                                          subjectName:
+                                            e.target.value,
+                                        })
+                                      }
+                                    />
+
+                                  </div>
+
+                                  <div className="space-y-2">
+
+                                    <Label>
+                                      Topic Name
+                                    </Label>
+
+                                    <Input
+                                      value={newExam.topicName}
+                                      onChange={(e) =>
+                                        setNewExam({
+                                          ...newExam,
+                                          topicName:
+                                            e.target.value,
+                                        })
+                                      }
+                                    />
+
+                                      </div>
+
+  </>
+)}
                     <div className="space-y-2">
                       <Label htmlFor="desc">Description</Label>
                       <Textarea id="desc" rows={3} value={newExam.description} onChange={e => setNewExam({...newExam, description: e.target.value})} />

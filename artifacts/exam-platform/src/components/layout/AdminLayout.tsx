@@ -8,7 +8,8 @@ import {
   FileText, 
   Users, 
   BarChart, 
-  Upload
+  Upload,
+  BookOpen
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -24,6 +25,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { name: "Upload PDF", href: "/admin/upload", icon: Upload },
     { name: "Users", href: "/admin/users", icon: Users },
     { name: "Analytics", href: "/admin/analytics", icon: BarChart },
+    {name: "Topic Mocks",href: "/admin/topic-mocks",icon: BookOpen,},
   ];
 
   const isExactActive = (href: string) => {
